@@ -1,19 +1,25 @@
 # CLI Examples
 
-`Forge` uses [CLI Notion](CLI-Notation)
+_`Forge` uses [CLI Notation](CLI-Notation) to pass argument. It's best to read up and familiarize yourself first._
 
-## 💽 Simple File Server
+## Simple File Server
 
 Starts a basic HTTP server at port 1337 and serve files from ./www/.  
 ````bash 
 $: npx @pnyx-ignition/Forge [forge.serve] [[port]] 1337 [[root]] ./www/
 ````
 
+| Parameter | Default | Description |
+| -------- | -------- | -------- |
+| { forge: { http: { port } } } |   | |
+| { forge: { http: { root } } } | | Root to  |
+ 
 ***
-## 👀 File Watcher
+## File Watcher
 
-All the following examples start a file watcher at `./src` in which each Action can intercept, filter, trigger a protocol. `Forge` File Water offers 3 protocols:
+All the following examples start a file watcher at `./src` in which each Action can intercept, authorize, then dispatch. `Forge` File Water offers 3 dispatch protocols:
 
+***
 
 | Protocol | Description |
 | -------- | -------- |
@@ -39,6 +45,38 @@ $: npx @pnyx-ignition/Forge [forge.watch] [[roots]] ./src/ [[actions]] [[[filter
 
 ***
 
-### Pipe Parameters
+### Pipe parameters using `stdin`
 
-Forge has built in functionality to check if any 
+`Forge` will check stdin and if it find data it will try to parse it using Node's `JSON.parse ( ... )` otherwise it support parsing a target using a JSON loader `json://<source>`. Uniquely the JSON loader can also mount the root to any nested value making it possible to share config files.
+
+````JS
+// ./config.json
+{
+   "forge": {
+
+
+   },
+   "worker": {
+
+
+   }
+{
+	dfssdfsd
+}
+}
+
+````
+
+````js
+// ./package.json
+{
+	"dependencies": {
+		"@onyx-ignition/Forge": "1.0.1"
+
+	}
+}
+
+````
+
+
+`$: echo json://./config.json | npx @pnyx-ignition/Forge`
