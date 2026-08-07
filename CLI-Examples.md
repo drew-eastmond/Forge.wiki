@@ -31,7 +31,7 @@ Triggers a `{ "ts-compile": true }` signal each time a .ts file changes
 ````bash 
 $: npx @pnyx-ignition/Forge [forge.watch] [[roots]] ./src/ [[actions]] [[[filter]]] .+?\.ts [[[trigger]]] signal://ts-compile
 ````
-
+---
 Compiles the entry file `./src/index.ts` to `./dist/compiled.js` using the `npx @onyx-ignition/Forge-Typescript ...` package
 ````bash 
 $: npx @pnyx-ignition/Forge [forge.watch] [[roots]] ./src/ [[actions]] [[[filter]]] .+?\.ts
