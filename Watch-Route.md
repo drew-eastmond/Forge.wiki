@@ -1,8 +1,7 @@
 # Introduction
 Forge has built-in functionality to watch multiple folders, or multiple instances watching multiple folders when instantiated programmatically. 
 
-When using the CLI to trigger a watch server. You will also need to specify actions to capitalize on each file change event. Currently the built in command protocols implemented are `signal://`, `cli://`, `http://`, `https://`. This approach allows `Forge` to operate as a standalone service to quickly trigger your simple commands or also use the (#Worker-Route)[Worker Route] to write your own logic.
-
+When using the CLI to trigger a watch server. You will also need to specify actions to capitalize on each file change event. Currently the built in command protocols implemented are `signal://`, `cli://`, `http://`, `https://`. This approach allows `Forge` to operate as a standalone service to quickly trigger your simple commands or also use the [Worker Route](Worker-Route) to write your own logic.
 
 ## Parameters
 | Fragment | Default | Description | 
@@ -21,22 +20,46 @@ When using the CLI to trigger a watch server. You will also need to specify acti
 | { headers[] } | Headers used in Signal |
 | { reads[] } | Use exclusively for HTTP:// & HTTPS:// as the request body |
 
+## CLI Command Protocols
+| Protocol | Description |
+| -------- | -------- |
+| signal://<key> | dispatches a `{ [key]: true }` signal where the key is the text extracted from the protocol |
+| cli://<command> | Spawns a child process using the command extracted from the protocol | 
+| http://<url>, https://<url> | Triggers a HTTP request to the URL extracted from the protocol |
 
-## Examples
+# Examples
 
-### CLI
+## CLI Execution
 `$: npx @pnyx-ignition/Forge [forge.watch] [[roots]] ./src/ [[actions]] [[[filter]]] .+?\.ts [[[trigger]]] signal://ts-compile`
 
 
 ***
 
-### Programmatic 
+## Programmatic Execution
+
+index.ts
 ````ts
 
-import { Forge, ForgeFileWatcher, ForgeRequest, ForgeResponse } from "@onyx-ignition/Forge";
+import { Forge, ForgeFileWatcher, ForgeRequest, ForgeResponse, IForgeSocket, Intersects, Serialize, SignalAction, SocketTrigger, QuerySequence } from "@onyx-ignition/Forge";
 
+// The main star of the show
 const forge: Forge = new Forge();
 
+//
+// attach ./worker.js through a `ForgeSocket`
+//
+const socket: IForgeSocket = forge.worker(name, { command: "./worker.js", constraint: { race } }); // "bin.js::worker"
+const connectData: Serialize = await socket.$connect({ parent: "./index.js", greetings: "hi" });
+
+// build SignalAction around the socket previously constructed. 
+const signalAction: SignalAction = new SignalAction({ name: "./worker.js socket", enabled: true }, QuerySequence.Or({ watch: Intersects }));
+signalAction.add(new SocketTrigger(socket));
+forge.add(signalAction, { worker: true, action: true });
+
+
+//
+// 
+//
 const debounce: number = 500; 
 const threshold: number = 125;
 const ignores: string[] = [];
@@ -68,34 +91,49 @@ const watcher: ForgeWatcher = await forge.$watch(root, { ignores, debounce, thre
 }());
 ````
 
+./worker.ts
 ````ts
 
-// all signals and routes have at least on universal race timeuot 
-    const constraint: SignalConstraint = { race: 1000 };
+import { Forge, ForgeHost, ForgeRequest, ForgeResponse, Serialize, Signal, SignalConstraint, $Wait } from "@onyx-ignition/Forge";
 
-    const application = new class extends ForgeHost {
+// all signals and routes have at least one universal race timeuot 
+const constraint: SignalConstraint = { race: 5000 };
 
-        public async $watch(signal: Signal, request: ForgeRequest, response: ForgeResponse): Promise<void> {
-            
-            // do whatever your heart pleases
-            response.headers.add({ watch: true, success: false, total: "anarchy" }, { client: true });
+// Define application class and instantiate
+const application = new class extends ForgeHost {
 
-        }
+	// Captures all { watch: true } signals generated from the parent Forge instance
+	public async $watch(signal: Signal, request: ForgeRequest, response: ForgeResponse): Promise<void> {
+		
+		// pretend were doing something epic
+		$Wait(1500);
 
-        public async $execute(signal: Signal, request: ForgeRequest, response: ForgeResponse): Promise<void> {
+		// do whatever your heart please
+		response.headers.add({ watch: true, success: true }, { client: true });
 
-            if (AttributesQuery.Or({ "ts-compile": true }, signal) === false) {
+	}
 
+	// Captures any signals not captured by built in members
+	public async $execute(signal: Signal, request: ForgeRequest, response: ForgeResponse): Promise<void> {
 
-                        response.headers.add({ success: true, signal: true, elapsed:(Date.now() - elapsed) }, { client: true });
-            }
+		// only handle { "ts-compile": true } signal
+		if (AttributesQuery.Or({ "ts-compile": true }, signal) === false) {
 
-        }
+			// renew the session expiry to 10000ms so it won't timeout.
+			request.expiry(10000);
 
+			// pretend were doing something for 8500ms
+			$Wait(10000);
+			
+			response.headers.add({ success: true, signal: true, elapsed:(Date.now() - elapsed) }, { client: true });
+		
+		}
 
-    }({ constraint });
+	}
 
-    await application.$connect({ hi: "drew", client: true });
+}({ constraint });
 
+// connect and send data to the parent and await the data sent by `parent.$connect( ... )`
+const parentData: Serialize = await application.$connect({ client: true });
 
 ````
