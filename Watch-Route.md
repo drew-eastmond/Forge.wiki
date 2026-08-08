@@ -30,14 +30,20 @@ When using the CLI to trigger a watch server. You will also need to specify acti
 # Examples
 
 ## CLI Execution
-`$: npx @pnyx-ignition/Forge [forge.watch] [[roots]] ./src/ [[actions]] [[[filter]]] .+?\.ts [[[trigger]]] signal://ts-compile`
 
+This example will execute the `python do-something.py` ( yes you can expand beyond Node ) using the command line each time a .py file is modified under the root `./src/python`. If multiple files are saved resulting in a queue of dispatches then all are further requests are rejected until the instance is has completed the last dispatch.
 
-***
+`$: npx @pnyx-ignition/Forge [forge.watch] [[roots]] ./src/python [[actions]] [[[filter]]] .+?\.py [[[trigger]]] cli://python do-something.py`
 
 ## Programmatic Execution
 
-index.ts
+Here's a programmatic example that uses a entry file and worker file both as typescript files. To convert them to .js files you can use the [@onyx-ignition/Forge-Typescript](https://www.npmjs.com/package/@onyx-ignition/forge-typescript) package or any of your own workflows to compile.
+
+`Forge` was built with special consideration to be extensible as possible with minimal effort. By subclassing the `ForgeHost` class the architecture will look for default connection routes to auto-connect itself to a main host. From here you have access to the messaging and can intercept requests.
+
+`$: npx @onyx-ignition/forge [forge.workers] [[script]] ./worker.js [[signals]] watch [forge.watch] [[roots]] ./src/ts/ [[actions]] [[[filter]]] .+?\\.ts$ [[[trigger]]] signal://watch`
+
+### ./index.ts
 ````ts
 
 import { Forge, ForgeFileWatcher, ForgeRequest, ForgeResponse, IForgeSocket, Intersects, Serialize, SignalAction, SocketTrigger, QuerySequence } from "@onyx-ignition/Forge";
@@ -91,7 +97,9 @@ const watcher: ForgeWatcher = await forge.$watch(root, { ignores, debounce, thre
 }());
 ````
 
-./worker.ts
+***
+
+### ./worker.ts
 ````ts
 
 import { Forge, ForgeHost, ForgeRequest, ForgeResponse, Serialize, Signal, SignalConstraint, $Wait } from "@onyx-ignition/Forge";
