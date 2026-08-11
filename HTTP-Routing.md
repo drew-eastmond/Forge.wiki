@@ -2,10 +2,11 @@
 
 Forge has a strong routing architecture that revolves around sockets and servers. Setting up an HTTP servlet uses only 2 CLI parameters: a local file location for the root, and an unreserved port.
 
-Extending the routes programmatically is the best options for implementing custom logic. Forge has an easy to use routing system It allow any
-is simple each forge instance acts as a central nervous system
+Extending the routes programmatically is the best options for implementing custom logic. `Forge` uses an simple to paradigm when trying to customize routing system. There's a variety of built in classes discussed later in this section to simply adding your own logic in the [Programmatic Routing](https://github.com/drew-eastmond/Forge/wiki/HTTP-Routing/_edit#programmatic-routing) section.
 
 ## CLI Route Parameters
+
+Quick start CLI command to start a local file server.
 
 `$: npx @onyx-ignition/Forge [forge] [[http]] [[[port]]] 1337 [[[root]]] ./www`
 
@@ -16,7 +17,8 @@ is simple each forge instance acts as a central nervous system
 
 ## Programmatic Routing
 
-Heere's a list of built in classses to help simplify
+Here's a list of built in classes to help simplify routing.
+
 | Implementation | Description |
 | -------- | -------- |
 | ForgeRoute | Base class for all routes |
