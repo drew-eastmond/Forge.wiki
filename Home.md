@@ -37,3 +37,18 @@ Forge also has a special extension onyx-ignition/Forge-Typescript to help with t
 Visit the NPM package: [@onyx-ignition/Forge-Typescript](https://www.npmjs.com/package/@onyx-ignition/forge-typescript)
 
 
+## Socials
+
+Currently these are the channels that official. More social channels will added as new opportunities progress. 
+
+### Wiki
+There's a [Forge Wiki](https://github.com/drew-eastmond/Forge/wiki) for a quick reference for getting started with examples
+
+### Reddit
+Community [Reddit board](https://www.reddit.com/r/OnyxIgnition/) for discussing features, news, and debugging.
+
+### Discord
+Direct message and group chats [Discord](https://discord.gg/eRGwtxKmM)
+
+### Youtube
+Tutorials coming soon [Youtube](https://www.youtube.com/@OnyxIgnition)
