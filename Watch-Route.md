@@ -108,7 +108,7 @@ import { Forge, ForgeHost, ForgeRequest, ForgeResponse, Serialize, Signal, Signa
 const constraint: SignalConstraint = { race: 5000 };
 
 // Define application class and instantiate
-const application = new class extends ForgeHost {
+const application = new class extends Forgelet {
 
 	// Captures all { watch: true } signals generated from the parent Forge instance
 	public async $watch(signal: Signal, request: ForgeRequest, response: ForgeResponse): Promise<void> {
