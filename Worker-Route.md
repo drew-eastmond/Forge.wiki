@@ -21,7 +21,7 @@ Here's a simple example of a worker that subclasses the `ForgeHost`. The applica
 const constraint: SignalConstraint = { race: 5000 };
 
 // Application instance 
-const application = new class extends ForgeHost {
+const application = new class extends Forgelet {
 
 	// Captures all { watch: true } signals generated from the parent Forge instance
 	public async $watch(signal: Signal, request: ForgeRequest, response: ForgeResponse): Promise<void> {
